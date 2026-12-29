@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rabta/core/errors/app_exception.dart';
 import 'package:rabta/features/followups/domain/follow_up_strategy.dart';
 import 'package:rabta/features/pipeline/domain/stage_id.dart';
-import 'package:rabta/features/pipeline/domain/stage_rules.dart';
+import 'package:rabta/features/pipeline/domain/pipeline_stage.dart';
 
 const _allowed = {
   StageId.toContact: {StageId.contacted, StageId.replied, StageId.lost},
@@ -21,10 +21,10 @@ void main() {
       final ok = _allowed[from]!.contains(to);
       test('${from.name} -> ${to.name} is ${ok ? 'allowed' : 'rejected'}', () {
         if (ok) {
-          expect(StageRules.move(from, to), to);
+          expect(PipelineStage.of(from).transitionTo(to).id, to);
         } else {
           expect(
-            () => StageRules.move(from, to),
+            () => PipelineStage.of(from).transitionTo(to),
             throwsA(isA<InvalidStageTransitionException>()),
           );
         }
@@ -32,26 +32,37 @@ void main() {
     }
   }
 
+  test('of() returns the stage with that id', () {
+    for (final id in StageId.values) {
+      expect(PipelineStage.of(id).id, id);
+    }
+  });
+
   test('labels and colours are unique per stage', () {
-    expect(StageId.values.map(StageRules.label).toSet(), hasLength(7));
-    expect(StageId.values.map(StageRules.color).toSet(), hasLength(7));
+    expect(PipelineStage.all.map((s) => s.label).toSet(), hasLength(7));
+    expect(PipelineStage.all.map((s) => s.color).toSet(), hasLength(7));
   });
 
   test('each stage uses the right follow-up strategy', () {
     expect(
-      StageRules.followUpStrategy(StageId.contacted),
+      PipelineStage.of(StageId.contacted).followUpStrategy,
       isA<ColdLeadStrategy>(),
     );
     expect(
-      StageRules.followUpStrategy(StageId.replied),
+      PipelineStage.of(StageId.replied).followUpStrategy,
       isA<WarmLeadStrategy>(),
     );
     expect(
-      StageRules.followUpStrategy(StageId.negotiating),
+      PipelineStage.of(StageId.negotiating).followUpStrategy,
       isA<NegotiationStrategy>(),
     );
-    for (final closed in [StageId.mouSigned, StageId.delivered, StageId.lost]) {
-      expect(StageRules.followUpStrategy(closed), isNull);
+    for (final closed in [
+      StageId.toContact,
+      StageId.mouSigned,
+      StageId.delivered,
+      StageId.lost,
+    ]) {
+      expect(PipelineStage.of(closed).followUpStrategy, isNull);
     }
   });
 }

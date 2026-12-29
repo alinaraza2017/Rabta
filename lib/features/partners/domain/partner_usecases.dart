@@ -5,7 +5,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/ids.dart';
 import '../../../core/utils/validators.dart';
 import '../../pipeline/domain/stage_id.dart';
-import '../../pipeline/domain/stage_rules.dart';
+import '../../pipeline/domain/pipeline_stage.dart';
 import '../../plans/domain/plan.dart';
 import 'interaction.dart';
 import 'partner.dart';
@@ -67,7 +67,7 @@ class ChangeStage {
       Result.guard(() async {
         final partner =
             await _repo.get(partnerId) ?? (throw const NotFoundException());
-        final stage = StageRules.move(partner.stage, to);
+        final stage = PipelineStage.of(partner.stage).transitionTo(to).id;
         final updated = partner.copyWith(
           stage: stage,
           nextFollowUpAt: scheduleFollowUp(
@@ -81,14 +81,14 @@ class ChangeStage {
       });
 }
 
-/// Applies the stage's strategy. Partners never contacted are not scheduled.
+/// Applies the stage's strategy; stages without one are not scheduled.
 DateTime? scheduleFollowUp(
   StageId stage,
   DateTime? lastContactAt,
   DateTime now,
-) => stage == StageId.toContact
-    ? null
-    : StageRules.followUpStrategy(stage)?.nextFollowUpAt(lastContactAt ?? now);
+) =>
+    PipelineStage.of(stage).followUpStrategy
+        ?.nextFollowUpAt(lastContactAt ?? now);
 
 /// Records a touchpoint. A first message moves "To contact" to "Contacted"
 /// and a reply moves an unanswered partner to "Replied".
@@ -139,15 +139,15 @@ class LogInteraction {
     return updated;
   });
 
-  static StageId _advance(StageId from, {required bool inbound}) =>
-      switch (from) {
-        StageId.toContact || StageId.contacted when inbound => StageRules.move(
-          from,
-          StageId.replied,
-        ),
-        StageId.toContact => StageRules.move(from, StageId.contacted),
-        _ => from,
-      };
+  static StageId _advance(StageId from, {required bool inbound}) {
+    final stage = PipelineStage.of(from);
+    return switch (from) {
+      StageId.toContact ||
+      StageId.contacted when inbound => stage.transitionTo(StageId.replied).id,
+      StageId.toContact => stage.transitionTo(StageId.contacted).id,
+      _ => from,
+    };
+  }
 
   static DateTime _latest(DateTime? a, DateTime b) =>
       a != null && a.isAfter(b) ? a : b;
