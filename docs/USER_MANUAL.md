@@ -61,7 +61,8 @@ was not reachable and you see the last answer.
 ## Plans and settings
 
 - More > **Plans** shows your use and lets you switch. Payment is simulated.
-- More > **Settings**: light or dark theme, profile, log out,
+- **Profile**: tap your name at the top of More.
+- More > **Settings**: light or dark theme, log out,
   and delete account (needs your password).
 
 ## Problems
