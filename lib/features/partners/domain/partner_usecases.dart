@@ -50,11 +50,22 @@ class UpdatePartner {
   });
 }
 
-class DeletePartner {
-  const DeletePartner(this._repo);
-  final PartnerRepository _repo;
+typedef PartnerCleanup = Future<void> Function(String partnerId);
 
-  Future<Result<void>> call(String id) => Result.guard(() => _repo.delete(id));
+/// Deletes a partner, then what other features stored about it. MOUs stay,
+/// because they are records of an agreement.
+class DeletePartner {
+  const DeletePartner(this._repo, [this._cleanups = const []]);
+  final PartnerRepository _repo;
+  final List<PartnerCleanup> _cleanups;
+
+  Future<Result<void>> call(String id) => Result.guard(() async {
+    await _repo.delete(id);
+    for (final cleanup in _cleanups) {
+      // The partner is gone already; a leftover file is not a failure.
+      await Result.guard(() => cleanup(id));
+    }
+  });
 }
 
 /// Moves a partner along the pipeline and reschedules its follow-up.
