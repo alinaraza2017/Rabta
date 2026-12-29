@@ -15,8 +15,11 @@ import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/partner_card.dart';
 import '../../../core/widgets/stage_chip.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../events/domain/app_document.dart';
+import '../../events/presentation/documents_section.dart';
 import '../../pipeline/domain/pipeline_stage.dart';
 import '../../pipeline/presentation/stage_menu.dart';
+import '../../tasks/presentation/task_widgets.dart';
 import '../domain/interaction.dart';
 import '../domain/partner.dart';
 import 'interaction_tile.dart';
@@ -68,8 +71,11 @@ class PartnerDetailView extends ConsumerWidget {
     data: (p) => PageBody(
       children: [
         _Header(partner: p, onDelete: () => _delete(context, ref, p)),
+        _QuickActions(partnerId: p.id),
         _Contact(partner: p),
         _Timeline(partnerId: p.id),
+        TasksSection(partnerId: p.id),
+        DocumentsSection(ownerType: DocumentOwner.partner, ownerId: p.id),
       ],
     ),
   );
@@ -193,6 +199,32 @@ class _Header extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.partnerId});
+  final String partnerId;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (label, icon, path) in [
+          ('Write pitch', Icons.auto_awesome, '/pitch'),
+          ('Read reply', Icons.mark_chat_read_outlined, '/reply'),
+          ('New MOU', Icons.description_outlined, '/mous/new'),
+        ])
+          ActionChip(
+            avatar: Icon(icon, size: 16),
+            label: Text(label),
+            onPressed: () => context.push('$path?partner=$partnerId'),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Contact extends ConsumerWidget {

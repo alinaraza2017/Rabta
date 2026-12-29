@@ -4,8 +4,11 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/services/clock.dart';
 import '../../../core/services/firebase_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../events/presentation/event_providers.dart';
 import '../../plans/domain/plan.dart';
+import '../../tasks/presentation/task_providers.dart';
 import '../data/firestore_partner_repository.dart';
+import '../domain/csv_import.dart';
 import '../domain/interaction.dart';
 import '../domain/partner.dart';
 import '../domain/partner_filter.dart';
@@ -96,7 +99,20 @@ final updatePartnerProvider = Provider(
   (ref) => UpdatePartner(ref.watch(partnerRepositoryProvider)),
 );
 final deletePartnerProvider = Provider(
-  (ref) => DeletePartner(ref.watch(partnerRepositoryProvider)),
+  (ref) => DeletePartner(ref.watch(partnerRepositoryProvider), [
+    ref.watch(eventRepositoryProvider).unlinkPartner,
+    ref.watch(taskRepositoryProvider).deleteForPartner,
+    (id) => ref.read(documentRepositoryProvider).deleteAllFor(id),
+  ]),
+);
+final parsePartnersCsvProvider = Provider(
+  (ref) => ParsePartnersCsv(ref.watch(clockProvider)),
+);
+final importPartnersProvider = Provider(
+  (ref) => ImportPartners(
+    ref.watch(partnerRepositoryProvider),
+    ref.watch(currentPlanProvider),
+  ),
 );
 final changeStageProvider = Provider(
   (ref) => ChangeStage(

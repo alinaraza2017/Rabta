@@ -26,6 +26,7 @@ class _LogInteractionSheetState extends ConsumerState<LogInteractionSheet> {
   Channel _channel = Channel.whatsapp;
   Direction _direction = Direction.outbound;
   bool _busy = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -35,7 +36,6 @@ class _LogInteractionSheetState extends ConsumerState<LogInteractionSheet> {
 
   Future<void> _save() async {
     setState(() => _busy = true);
-    final messengerContext = Navigator.of(context).context;
     final result = await ref.read(logInteractionProvider)(
       partnerId: widget.partner.id,
       channel: _channel,
@@ -44,11 +44,15 @@ class _LogInteractionSheetState extends ConsumerState<LogInteractionSheet> {
       note: _note.text,
     );
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (messengerContext.mounted &&
-        messengerContext.report(result, success: 'Interaction logged')) {
-      Navigator.pop(context);
+    if (result.errorOrNull case final error?) {
+      setState(() {
+        _busy = false;
+        _error = error.message;
+      });
+      return;
     }
+    context.showSuccess('Interaction logged');
+    Navigator.pop(context);
   }
 
   @override
@@ -93,6 +97,7 @@ class _LogInteractionSheetState extends ConsumerState<LogInteractionSheet> {
           maxLines: 3,
           maxLength: 2000,
         ),
+        InlineError(_error),
         AppButton(
           key: const Key('save_interaction'),
           label: 'Save',
