@@ -14,6 +14,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     AppTextStyles.display,
     AppTextStyles.title,
     AppTextStyles.body,
+    AppTextStyles.bodyStrong,
     AppTextStyles.caption,
   ]);
   await pumpEventQueue();

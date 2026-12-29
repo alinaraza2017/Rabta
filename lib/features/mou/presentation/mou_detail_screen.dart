@@ -206,7 +206,13 @@ class _MouDetailScreenState extends ConsumerState<MouDetailScreen> {
                       for (final item in items)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
-                          child: Text('•  $item'),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('•  '),
+                              Expanded(child: Text(item)),
+                            ],
+                          ),
                         ),
                     ],
                   ),

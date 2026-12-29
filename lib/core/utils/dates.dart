@@ -29,4 +29,11 @@ abstract final class Dates {
         < 0 && final n => '${-n} days ago',
         final n => 'in $n days',
       };
+
+  /// Like [relative], but a past date reads as late: "Overdue by 3 days".
+  static String due(DateTime d, DateTime now) => switch (daysBetween(now, d)) {
+    -1 => 'Overdue by 1 day',
+    < 0 && final n => 'Overdue by ${-n} days',
+    _ => 'Follow up: ${relative(d, now)}',
+  };
 }

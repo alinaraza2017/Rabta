@@ -69,7 +69,7 @@ abstract final class AppTheme {
             .withValues(alpha: 0.7),
         indicatorColor: c.accent,
         dividerColor: Colors.transparent,
-        labelStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+        labelStyle: AppTextStyles.bodyStrong,
         unselectedLabelStyle: AppTextStyles.body,
       ),
       cardTheme: CardThemeData(
@@ -99,7 +99,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
           shape: buttonShape,
-          textStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+          textStyle: AppTextStyles.bodyStrong,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -107,20 +107,20 @@ abstract final class AppTheme {
           minimumSize: const Size(64, 48),
           shape: buttonShape,
           side: BorderSide(color: c.border),
-          textStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+          textStyle: AppTextStyles.bodyStrong,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
           shape: buttonShape,
-          textStyle: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+          textStyle: AppTextStyles.bodyStrong,
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: c.accent,
         foregroundColor: c.onAccent,
-        elevation: 1,
+        elevation: 0,
         shape: buttonShape,
       ),
       chipTheme: ChipThemeData(

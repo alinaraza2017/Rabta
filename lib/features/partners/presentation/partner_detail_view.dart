@@ -169,7 +169,7 @@ class _Header extends ConsumerWidget {
               if (next != null) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'Next follow-up: ${Dates.relative(next, now)} '
+                  '${Dates.due(next, now)} '
                   '(${Dates.day(next)})',
                   style: text.titleSmall?.copyWith(
                     color: partner.isDue(now) ? c.warning : null,

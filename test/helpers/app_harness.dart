@@ -4,6 +4,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rabta/app.dart';
 import 'package:rabta/core/dev/demo_seeder.dart';
@@ -50,6 +51,9 @@ class AppHarness {
   final connectivity = FakeConnectivity();
   final storage = FakeStorage();
 
+  /// Added by tests that need to replace one more provider.
+  final extraOverrides = <Override>[];
+
   Future<void> saveProfile({PlanId plan = PlanId.free}) => db
       .doc('users/$uid')
       .set(
@@ -64,17 +68,20 @@ class AppHarness {
 
   Future<void> seed() => DemoSeeder(db, uid, () => testNow).seed();
 
+  List<Override> get _overrides => [
+    firestoreProvider.overrideWithValue(db),
+    firebaseAuthProvider.overrideWithValue(auth),
+    aiClientProvider.overrideWithValue(ai),
+    externalLauncherProvider.overrideWithValue(launcher),
+    connectivityProvider.overrideWithValue(connectivity),
+    fileStorageProvider.overrideWithValue(storage),
+    clockProvider.overrideWithValue(() => testNow),
+    ...extraOverrides,
+  ];
+
   Widget get app => ProviderScope(
     retry: (_, _) => null,
-    overrides: [
-      firestoreProvider.overrideWithValue(db),
-      firebaseAuthProvider.overrideWithValue(auth),
-      aiClientProvider.overrideWithValue(ai),
-      externalLauncherProvider.overrideWithValue(launcher),
-      connectivityProvider.overrideWithValue(connectivity),
-      fileStorageProvider.overrideWithValue(storage),
-      clockProvider.overrideWithValue(() => testNow),
-    ],
+    overrides: _overrides,
     child: const RabtaApp(),
   );
 

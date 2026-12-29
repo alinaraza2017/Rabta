@@ -20,6 +20,13 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w400,
     height: 1.45,
   );
+  // A separate style: copyWith(fontWeight:) would fake the bold weight instead
+  // of using the SemiBold font file.
+  static final bodyStrong = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.45,
+  );
   static final caption = GoogleFonts.inter(
     fontSize: 12,
     fontWeight: FontWeight.w500,
@@ -30,11 +37,11 @@ abstract final class AppTextStyles {
     headlineSmall: title.copyWith(color: primary),
     titleLarge: title.copyWith(color: primary),
     titleMedium: subtitle.copyWith(color: primary),
-    titleSmall: body.copyWith(color: primary, fontWeight: FontWeight.w600),
+    titleSmall: bodyStrong.copyWith(color: primary),
     bodyLarge: body.copyWith(color: primary),
     bodyMedium: body.copyWith(color: primary),
     bodySmall: caption.copyWith(color: secondary),
-    labelLarge: body.copyWith(color: primary, fontWeight: FontWeight.w600),
+    labelLarge: bodyStrong.copyWith(color: primary),
     labelMedium: caption.copyWith(color: secondary),
     labelSmall: caption.copyWith(color: secondary),
   );

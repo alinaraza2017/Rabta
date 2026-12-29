@@ -108,6 +108,7 @@ class AppDropdown<T> extends StatelessWidget {
     child: DropdownButtonFormField<T>(
       initialValue: value,
       isExpanded: true,
+      style: Theme.of(context).textTheme.bodyLarge,
       menuMaxHeight: 360,
       validator: validator,
       decoration: InputDecoration(labelText: label),

@@ -75,7 +75,10 @@ class _PitchScreenState extends ConsumerState<PitchScreen> {
     appBar: AppBar(title: const Text('Pitch writer')),
     body: PageBody(
       children: [
-        const Align(alignment: Alignment.centerLeft, child: AiBadge()),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: AiBadge(label: 'Written by AI, approved by you'),
+        ),
         const SizedBox(height: 16),
         PartnerPicker(
           initialId: widget.partnerId,

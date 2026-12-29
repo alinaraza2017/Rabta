@@ -79,6 +79,7 @@ class _PartnerListState extends ConsumerState<PartnerList> {
     text: ref.read(partnerFilterProvider).query,
   );
   int _visible = _pageSize;
+  bool _growing = false;
 
   @override
   void dispose() {
@@ -94,8 +95,12 @@ class _PartnerListState extends ConsumerState<PartnerList> {
   bool _onScroll(ScrollNotification n, int total) {
     if (n.metrics.axis == Axis.vertical &&
         n.metrics.extentAfter < 400 &&
+        !_growing &&
         _visible < total) {
+      // One page per frame: metrics stay stale until the list is laid out.
+      _growing = true;
       setState(() => _visible += _pageSize);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _growing = false);
     }
     return false;
   }
@@ -128,35 +133,38 @@ class _PartnerListState extends ConsumerState<PartnerList> {
             onChanged: (v) => _change((f) => f.copyWith(query: v)),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              _FilterChip<PartnerType>(
-                label: 'Type',
-                value: filter.type,
-                options: PartnerType.values,
-                labelOf: (t) => t.label,
-                onChanged: (v) => _change((f) => f.copyWith(type: () => v)),
-              ),
-              const SizedBox(width: 8),
-              _FilterChip<StageId>(
-                label: 'Stage',
-                value: filter.stage,
-                options: StageId.values,
-                labelOf: (s) => PipelineStage.of(s).label,
-                onChanged: (v) => _change((f) => f.copyWith(stage: () => v)),
-              ),
-              const SizedBox(width: 8),
-              _FilterChip<String>(
-                label: 'City',
-                value: filter.city,
-                options: ref.watch(partnerCitiesProvider),
-                labelOf: (c) => c,
-                onChanged: (v) => _change((f) => f.copyWith(city: () => v)),
-              ),
-            ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                _FilterChip<PartnerType>(
+                  label: 'Type',
+                  value: filter.type,
+                  options: PartnerType.values,
+                  labelOf: (t) => t.label,
+                  onChanged: (v) => _change((f) => f.copyWith(type: () => v)),
+                ),
+                const SizedBox(width: 8),
+                _FilterChip<StageId>(
+                  label: 'Stage',
+                  value: filter.stage,
+                  options: StageId.values,
+                  labelOf: (s) => PipelineStage.of(s).label,
+                  onChanged: (v) => _change((f) => f.copyWith(stage: () => v)),
+                ),
+                const SizedBox(width: 8),
+                _FilterChip<String>(
+                  label: 'City',
+                  value: filter.city,
+                  options: ref.watch(partnerCitiesProvider),
+                  labelOf: (c) => c,
+                  onChanged: (v) => _change((f) => f.copyWith(city: () => v)),
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(

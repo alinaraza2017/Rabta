@@ -116,12 +116,15 @@ class DemoData {
   static DateTime _shift(DateTime d, int days) =>
       DateTime(d.year, d.month, d.day + days, 11);
 
+  final _nameCounts = <String, int>{};
+
   Partner _partner(int i) {
     final type = _pick(PartnerType.values);
     final city = _pick(cities);
     final base = '$city ${_pick(_names[type]!)}';
-    // Names repeat after a while, so later ones get a branch number.
-    final name = i < 60 ? base : '$base ${i - 58}';
+    // A repeated name gets a branch number.
+    final n = _nameCounts.update(base, (n) => n + 1, ifAbsent: () => 1);
+    final name = n == 1 ? base : '$base $n';
     final handle = name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '');
     return Partner(
       id: '${demoPrefix}p$i',

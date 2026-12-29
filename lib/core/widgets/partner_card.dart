@@ -69,7 +69,7 @@ class PartnerCard extends StatelessWidget {
                   children: [
                     Text(
                       partner.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: text.titleSmall,
                     ),
@@ -88,7 +88,7 @@ class PartnerCard extends StatelessWidget {
                           if (showStage) StageChip(stage: partner.stage),
                           if (next != null)
                             TintedChip(
-                              label: 'Follow up: ${Dates.relative(next, now)}',
+                              label: Dates.due(next, now),
                               color: Dates.daysBetween(next, now) > 0
                                   ? c.error
                                   : partner.isDue(now)
