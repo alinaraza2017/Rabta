@@ -43,3 +43,28 @@ extension Feedback on BuildContext {
         },
       );
 }
+
+/// Error text inside bottom sheets, where a snackbar would be covered.
+class InlineError extends StatelessWidget {
+  const InlineError(this.message, {super.key});
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) => message == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Icon(Icons.error_outline, size: 18, color: context.colors.error),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message!,
+                  style: TextStyle(color: context.colors.error),
+                ),
+              ),
+            ],
+          ),
+        );
+}
