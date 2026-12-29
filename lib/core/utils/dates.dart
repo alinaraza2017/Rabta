@@ -3,10 +3,12 @@ import 'package:intl/intl.dart';
 abstract final class Dates {
   static final _day = DateFormat('d MMM yyyy');
   static final _short = DateFormat('d MMM');
+  static final _monthName = DateFormat('MMMM yyyy');
   static final _month = DateFormat('yyyy-MM');
 
   static String day(DateTime d) => _day.format(d);
   static String short(DateTime d) => _short.format(d);
+  static String month(DateTime d) => _monthName.format(d);
   static String monthKey(DateTime d) => _month.format(d);
 
   static DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
