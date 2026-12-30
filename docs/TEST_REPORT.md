@@ -1,18 +1,18 @@
 # Test report
 
-Run on 29 December 2026 with Flutter 3.50.4 on Linux. `flutter analyze`: no issues.
+Run on 30 December 2026 with Flutter 3.50.4 on Linux. `flutter analyze`: no issues.
 
 | Test type | Count | Passed | Notes | Command |
 |---|---|---|---|---|
 | Unit | 157 | 157 | Validators, error mapping, stages, strategies, plans, AI parsing and retry, agent loop, CSV, dashboard | `flutter test test/unit` |
-| Widget | 14 | 14 | Login and partner form validation, board, stage menu, empty and error states, AI draft buttons, plan limit, delete confirmation | `flutter test test/widget` |
-| Integration | 49 | 49 | Use cases with repositories on an in-memory Firestore: auth, partners, agent, messaging, MOU, demo data | `flutter test test/integration` |
+| Widget | 16 | 16 | Login and partner form validation, board, stage menu, empty and error states, AI draft buttons, plan limit, delete confirmation, calendar follow-up dates, dashboard sections | `flutter test test/widget` |
+| Integration | 61 | 61 | Use cases with repositories on an in-memory Firestore: auth, partners, agent, messaging, MOU templates and watermark, document upload, demo data | `flutter test test/integration` |
 | System (E2E) | 1 | 1 | Whole journey through the real UI with fake Firebase and AI. Run headless | `flutter test test/system` |
 | Responsiveness | 8 | 8 | All screens at 360x640, 411x891 and 800x1280, 1.5x text, and tablet two-pane, without overflow | `flutter test test/responsiveness` |
 | Reliability | 12 | 12 | AI timeout, quota, bad output, crash, offline, failing stream, cache fallback, offline writes | `flutter test test/reliability` |
 | Security | 7 | 7 | The real rules files on the Firestore and Storage emulators | See below |
 | Performance | 6 | 6 | 2,000 partners. See below | `flutter test test/performance` |
-| **Total** | **254** | **254** | | `flutter test` runs all except Security |
+| **Total** | **268** | **268** | | `flutter test` runs all except Security |
 
 ## Security
 
@@ -32,11 +32,11 @@ Slowest of 20 runs with 2,000 partners, on the development machine and not on a 
 
 | Operation | Time | Limit |
 |---|---|---|
-| Text search | 2.7 ms | 500 ms |
-| Search with all filters | 1.0 ms | 500 ms |
-| Dashboard statistics | 2.0 ms | 500 ms |
-| Encoding and decoding all partners | 17.7 ms | 500 ms |
-| Typing a search until the new frame (one run) | 185 ms | 500 ms |
+| Text search | 3.0 ms | 500 ms |
+| Search with all filters | 0.2 ms | 500 ms |
+| Dashboard statistics | 2.4 ms | 500 ms |
+| Encoding and decoding all partners | 22.4 ms | 500 ms |
+| Typing a search until the new frame (one run) | 171 ms | 500 ms |
 
 The list builds only visible cards (`ListView.builder`) and grows by 30. The
 timeline loads 30 interactions at a time from Firestore. The index it needs is
