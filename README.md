@@ -115,13 +115,13 @@ required" screen. All tests run without Firebase.
    replaces the placeholder `lib/firebase_options.dart`:
 
    ```bash
-   flutterfire configure
+   dart pub global run flutterfire_cli:flutterfire configure
    ```
 
 5. Publish the security rules and indexes (leave out `,storage` without Blaze):
 
    ```bash
-   firebase deploy --only firestore,storage
+   firebase deploy --only firestore,storage --project YOUR_PROJECT_ID
    ```
 
 6. Run on a phone or emulator:
