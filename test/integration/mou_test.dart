@@ -32,6 +32,7 @@ Mou _mou({PartnerType type = PartnerType.university, int clauses = 2}) => Mou(
 /// Records the order in which the template method calls its steps.
 class _SpyMou extends UniversityMou {
   final steps = <String>[];
+  int watermarks = 0;
 
   List<pw.Widget> _step(String name) {
     steps.add(name);
@@ -48,6 +49,11 @@ class _SpyMou extends UniversityMou {
   List<pw.Widget> terms(Mou mou) => _step('terms');
   @override
   List<pw.Widget> signatures(Mou mou) => _step('signatures');
+  @override
+  pw.Widget watermark() {
+    watermarks++;
+    return super.watermark();
+  }
 }
 
 void main() {
@@ -85,6 +91,18 @@ void main() {
       'terms',
       'signatures',
     ]);
+  });
+
+  for (final status in MouStatus.values) {
+    test('${status.name} PDF: draft watermark unless signed', () async {
+      final spy = _SpyMou();
+      await spy.build(_mou().copyWith(status: status), fonts);
+      expect(spy.watermarks, status == MouStatus.signed ? 0 : 1);
+    });
+  }
+
+  test('the watermark says to review before signing', () {
+    expect(MouTemplate.watermarkText, 'Draft - review before signing');
   });
 
   for (final type in PartnerType.values) {

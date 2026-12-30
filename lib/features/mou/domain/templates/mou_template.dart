@@ -33,7 +33,7 @@ abstract class MouTemplate {
           margin: const pw.EdgeInsets.all(48),
           theme: pw.ThemeData.withFont(base: fonts.regular, bold: fonts.bold),
           buildForeground: (_) =>
-              mou.status == MouStatus.signed ? pw.SizedBox() : _watermark(),
+              mou.status == MouStatus.signed ? pw.SizedBox() : watermark(),
         ),
         footer: (c) => pw.Align(
           alignment: pw.Alignment.centerRight,
@@ -170,7 +170,8 @@ abstract class MouTemplate {
       ),
   ];
 
-  pw.Widget _watermark() => pw.Center(
+  /// On every page until the MOU is signed.
+  pw.Widget watermark() => pw.Center(
     child: pw.Transform.rotate(
       angle: 0.7,
       child: pw.Opacity(
